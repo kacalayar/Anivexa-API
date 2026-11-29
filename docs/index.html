@@ -13,16 +13,7 @@
 </head>
 <body>
 
-<div class="cursor-dot"  id="cursorDot"  aria-hidden="true"></div>
-<div class="cursor-ring" id="cursorRing" aria-hidden="true"></div>
 
-<div class="bg-orbs" aria-hidden="true">
-  <div class="bg-orb bg-orb-1"></div>
-  <div class="bg-orb bg-orb-2"></div>
-  <div class="bg-orb bg-orb-3"></div>
-</div>
-
-<div class="overlay" id="overlay"></div>
 
 <div class="topbar">
   <img src="logo.svg" alt="Anivexa"/>
@@ -704,100 +695,6 @@
   }, { threshold: 0.07, rootMargin: '0px 0px -40px 0px' });
   document.querySelectorAll('.section').forEach(s => revealObs.observe(s));
 
-  const tiltables = document.querySelectorAll('.provider-card, .endpoint');
-  tiltables.forEach(el => {
-    let raf = null;
-    el.addEventListener('mousemove', e => {
-      if (raf) return;
-      raf = requestAnimationFrame(() => {
-        const r = el.getBoundingClientRect();
-        const x = (e.clientX - r.left) / r.width  - 0.5;
-        const y = (e.clientY - r.top)  / r.height - 0.5;
-        const maxDeg = el.classList.contains('provider-card') ? 10 : 5;
-        el.style.setProperty('--rx', `${(-y * maxDeg).toFixed(2)}deg`);
-        el.style.setProperty('--ry', `${( x * maxDeg).toFixed(2)}deg`);
-        raf = null;
-      });
-    }, { passive: true });
-    el.addEventListener('mouseleave', () => {
-      if (raf) { cancelAnimationFrame(raf); raf = null; }
-      el.style.setProperty('--rx', '0deg');
-      el.style.setProperty('--ry', '0deg');
-    }, { passive: true });
-  });
-
-  (function () {
-    const dot  = document.getElementById('cursorDot');
-    const ring = document.getElementById('cursorRing');
-    if (!dot || !ring) return;
-
-    let mx = -200, my = -200;
-    let rx = -200, ry = -200;
-    let visible = false;
-
-    const LERP = 0.22;
-    const INTERACTIVES = 'a, button, .provider-card, .nav-item, .try-btn, .copy-btn, label, [role="button"]';
-
-    function tick() {
-      rx += (mx - rx) * LERP;
-      ry += (my - ry) * LERP;
-      dot.style.transform  = `translate(${mx}px,${my}px)`;
-      ring.style.transform = `translate(${Math.round(rx * 10) / 10}px,${Math.round(ry * 10) / 10}px)`;
-      requestAnimationFrame(tick);
-    }
-    requestAnimationFrame(tick);
-
-    document.addEventListener('mousemove', e => {
-      mx = e.clientX; my = e.clientY;
-      if (!visible) {
-        visible = true;
-        dot.classList.remove('is-hidden');
-        ring.classList.remove('is-hidden');
-        rx = mx; ry = my;
-      }
-    }, { passive: true });
-
-    document.addEventListener('mouseleave', () => {
-      dot.classList.add('is-hidden');
-      ring.classList.add('is-hidden');
-      visible = false;
-    }, { passive: true });
-
-    document.addEventListener('mouseenter', () => {
-      dot.classList.remove('is-hidden');
-      ring.classList.remove('is-hidden');
-      visible = true;
-    }, { passive: true });
-
-    document.addEventListener('mousedown', () => {
-      ring.classList.add('is-clicking');
-      ring.classList.remove('is-hovering');
-    }, { passive: true });
-
-    document.addEventListener('mouseup', () => {
-      ring.classList.remove('is-clicking');
-    }, { passive: true });
-
-    document.addEventListener('mouseover', e => {
-      if (e.target.closest(INTERACTIVES)) {
-        dot.classList.add('is-hovering');
-        ring.classList.add('is-hovering');
-      }
-    }, { passive: true });
-
-    document.addEventListener('mouseout', e => {
-      if (e.target.closest(INTERACTIVES)) {
-        dot.classList.remove('is-hovering');
-        ring.classList.remove('is-hovering');
-      }
-    }, { passive: true });
-
-    window.addEventListener('touchstart', () => {
-      dot.style.display  = 'none';
-      ring.style.display = 'none';
-      document.body.style.cursor = '';
-    }, { once: true, passive: true });
-  })();
 
   document.querySelectorAll('pre').forEach(pre => {
     const btn = document.createElement('button');
