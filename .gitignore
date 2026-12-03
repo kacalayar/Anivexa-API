@@ -1,5 +1,5 @@
 node_modules/
-.env
+.env.local
 core/.cache/
 providers/2dhive.js
 extractors/babastream.js
